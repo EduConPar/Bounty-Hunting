@@ -1,0 +1,74 @@
+plugins {
+	// ModDevGradle, el plugin oficial de NeoForge, en lugar del Loom de la versión de Fabric 26.1
+	// (ver la rama fabric-26.1). NeoForge usa siempre los nombres oficiales de Mojang, así que no
+	// hay mappings ni remapeo: el jar que sale de `jar` es el que se instala.
+	id 'net.neoforged.moddev' version "${moddev_version}"
+	id 'maven-publish'
+}
+
+def dynmapApiJar = 'DynmapCoreAPI-3.7.jar'
+def warmodJar = 'warmod-0.3.3.jar'
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+repositories {
+}
+
+neoForge {
+	version = project.neoforge_version
+
+	runs {
+		// El servidor vive en su propia carpeta, para no compartir mundo ni logs con nada más.
+		// Es la que prepara test-server.sh (eula, server.properties, mundo de pruebas).
+		server {
+			server()
+			gameDirectory = file('run')
+		}
+	}
+
+	mods {
+		bounty {
+			sourceSet sourceSets.main
+		}
+	}
+}
+
+dependencies {
+	// warMod aporta naciones y facciones. Solo en compilación: en runtime se comprueba con
+	// ModList.isLoaded, de modo que el mod funciona igual si warMod no está instalado.
+	compileOnly files("libs/${warmodJar}")
+
+	// Dynmap, para poder delatar en el mapa a quien está en busca y captura. También solo en
+	// compilación, y basta con la API: Dynmap no publica build de NeoForge, el jar que corre el
+	// servidor es el port propio de ../dynmap-neoforge.
+	compileOnly files("libs/${dynmapApiJar}")
+}
+
+processResources {
+	inputs.property "version", project.version
+
+	filesMatching("META-INF/neoforge.mods.toml") {
+		expand "version": project.version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 21
+	it.options.compilerArgs << '-Xmaxerrs' << '2000'
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}
+
+// El classpath de compilación, para las herramientas del port que necesitan resolver tipos.
+tasks.register('printCompileClasspath') {
+	doLast { println sourceSets.main.compileClasspath.asPath }
+}

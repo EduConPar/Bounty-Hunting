@@ -1,0 +1,26 @@
+# Se regenera al compilar o ejecutar
+build/
+.gradle/
+.kotlin/
+run/
+run-*/
+bin/
+out/
+logs/
+crash-reports/
+.mixin.out/
+*.hprof
+__pycache__/
+
+# Jars: los de libs/ son de otros autores (solo para compilar) y los del mod van en Releases
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+!**/gradle/wrapper/gradle-wrapper.jar
+
+# Editores y herramientas locales
+.idea/
+.vscode/
+*.tar.gz
+
+# Logs de compilación
+*.log
