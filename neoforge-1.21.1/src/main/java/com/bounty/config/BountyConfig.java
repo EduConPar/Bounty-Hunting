@@ -10,6 +10,7 @@ import java.nio.file.Path;
 
 /** Lo único configurable: el idioma en el que el servidor manda los mensajes. */
 public record BountyConfig(String language) {
+   public static final String DEFAULT_LANGUAGE = "en_us";
    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
    public static BountyConfig load(Path configDir) {
@@ -23,13 +24,13 @@ public record BountyConfig(String language) {
             }
          }
 
-         BountyConfig defaults = new BountyConfig("es_es");
+         BountyConfig defaults = new BountyConfig(DEFAULT_LANGUAGE);
          Files.createDirectories(configDir);
          Files.writeString(file, GSON.toJson(defaults), StandardCharsets.UTF_8);
          return defaults;
       } catch (IOException | RuntimeException e) {
-         BountyMod.LOGGER.error("No se pudo leer la configuración; se usa es_es", e);
-         return new BountyConfig("es_es");
+         BountyMod.LOGGER.error("No se pudo leer la configuración; se usa {}", DEFAULT_LANGUAGE, e);
+         return new BountyConfig(DEFAULT_LANGUAGE);
       }
    }
 }
