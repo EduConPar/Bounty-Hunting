@@ -24,3 +24,11 @@ __pycache__/
 
 # Logs de compilación
 *.log
+
+# Publicación en Modrinth (solo en local)
+MODRINTH.md
+PUBLICAR.md
+gallery/
+modrinth/
+/icon.png
+/*/icon.png
